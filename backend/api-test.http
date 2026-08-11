@@ -1,0 +1,162 @@
+# EduGraderAI API 测试（VS Code / Cursor 安装 REST Client 或 HTTP Client）
+# 先启动: go run ./cmd/server/  或 .\edugrader-server.exe
+# Demo 账号: teacher001 / student001  密码: 123456
+
+@baseUrl = http://localhost:8080
+@token = 
+
+### 0. Health（无需登录）
+GET {{baseUrl}}/health
+
+### 1. 登录 - 教师（复制响应里的 token 到上面 @token，或用 Postman 自动保存）
+# @name loginTeacher
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "teacher001",
+  "password": "123456"
+}
+
+### 1b. 登录 - 学生李明
+# @name loginStudent
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "student001",
+  "password": "123456"
+}
+
+### 2. 当前用户
+GET {{baseUrl}}/api/auth/me
+Authorization: Bearer {{token}}
+
+# ========== 学生端闭环（请用 student001 的 token）==========
+
+### 3. 学生 - 作业列表
+GET {{baseUrl}}/api/student/homeworks
+Authorization: Bearer {{token}}
+
+### 4. 学生 - 作业详情（答题页，种子作业 id=1）
+GET {{baseUrl}}/api/student/homeworks/1
+Authorization: Bearer {{token}}
+
+### 5. 学生 - 提交作业（题目 id 1~5 对应 database.sql 种子）
+POST {{baseUrl}}/api/student/homeworks/1/submit
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "answers": [
+    { "questionId": 1, "studentAnswer": "B" },
+    { "questionId": 2, "studentAnswer": "true" },
+    { "questionId": 3, "studentAnswer": "6" },
+    { "questionId": 4, "studentAnswer": "24" },
+    { "questionId": 5, "studentAnswer": "12 - 5 + 8 = 15，小明现在有15个苹果。" }
+  ]
+}
+
+### 6. 学生 - 查看批改结果（submissionId 用第 5 步返回的 id，常见为 1）
+GET {{baseUrl}}/api/student/submissions/1/result
+Authorization: Bearer {{token}}
+
+### 7. 学生 - 订正错题（answerId 从教师端提交详情或结果页获取）
+POST {{baseUrl}}/api/student/answers/2/corrections
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "correctedAnswer": "false"
+}
+
+### 8. 学生 - 订正记录列表
+GET {{baseUrl}}/api/student/corrections
+Authorization: Bearer {{token}}
+
+# ========== 教师端（请用 teacher001 的 token）==========
+
+### 9. 教师 - 工作台
+GET {{baseUrl}}/api/teacher/dashboard
+Authorization: Bearer {{token}}
+
+### 10. 教师 - 班级列表
+GET {{baseUrl}}/api/teacher/classes
+Authorization: Bearer {{token}}
+
+### 11. 教师 - 班级学生（classId=1）
+GET {{baseUrl}}/api/teacher/classes/1/students
+Authorization: Bearer {{token}}
+
+### 12. 教师 - 作业列表
+GET {{baseUrl}}/api/teacher/homeworks?status=published
+Authorization: Bearer {{token}}
+
+### 13. 教师 - 作业详情
+GET {{baseUrl}}/api/teacher/homeworks/1
+Authorization: Bearer {{token}}
+
+### 14. 教师 - 某作业提交列表
+GET {{baseUrl}}/api/teacher/homeworks/1/submissions
+Authorization: Bearer {{token}}
+
+### 15. 教师 - 单份提交复核详情
+GET {{baseUrl}}/api/teacher/submissions/1
+Authorization: Bearer {{token}}
+
+### 16. 教师 - 复核单题（answerId 从上一接口 answers 里取 need_review 的题）
+POST {{baseUrl}}/api/teacher/answers/5/review
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "reviewStatus": "teacher_confirmed",
+  "teacherComment": "同意 AI 评分"
+}
+
+### 17. 教师 - 向学生发布成绩
+POST {{baseUrl}}/api/teacher/submissions/1/publish-result
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{}
+
+### 18. 教师 - 作业统计
+GET {{baseUrl}}/api/teacher/homeworks/1/stats
+Authorization: Bearer {{token}}
+
+### 19. 教师 - 订正汇总
+GET {{baseUrl}}/api/teacher/homeworks/1/corrections
+Authorization: Bearer {{token}}
+
+# ========== 文件 / 千问 Mock ==========
+
+### 20. 上传文件（multipart，需 REST Client 支持；Postman 更方便）
+# POST {{baseUrl}}/api/files/upload
+# Authorization: Bearer {{token}}
+# Content-Type: multipart/form-data; boundary=----boundary
+#
+# ------boundary
+# Content-Disposition: form-data; name="relatedType"
+#
+# homework
+# ------boundary
+# Content-Disposition: form-data; name="relatedId"
+#
+# 1
+# ------boundary
+# Content-Disposition: form-data; name="file"; filename="hw.png"
+# Content-Type: image/png
+#
+# < ./test.png
+# ------boundary--
+
+### 21. 千问识别作业图（Mock，未配置 QWEN_API_KEY）
+POST {{baseUrl}}/api/ai/qwen/recognize-homework-image
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "fileId": 1,
+  "homeworkId": 1
+}

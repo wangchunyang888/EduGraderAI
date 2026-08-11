@@ -1,0 +1,4 @@
+edugrader-server.exe
+uploads/
+config/config.yaml
+!config/config.example.yaml

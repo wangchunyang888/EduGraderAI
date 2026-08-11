@@ -1,0 +1,31 @@
+# Example backend configuration for local development.
+# Copy this file to config.yaml and fill local values if needed.
+# Do not commit real database passwords, JWT secrets, or API keys.
+
+server:
+  addr: ":8080"
+
+mysql:
+  # If dsn is set, the fields below are ignored.
+  dsn: ""
+  host: "127.0.0.1"
+  port: 3306
+  user: "root"
+  password: ""
+  database: "edugraderai"
+  charset: "utf8mb4"
+  parse_time: true
+  loc: "Local"
+
+jwt:
+  secret: "change-me-in-local-env"
+
+upload:
+  dir: "uploads"
+
+qwen:
+  api_key: ""
+  base_url: "https://dashscope.aliyuncs.com/compatible-mode/v1"
+  model: "qwen-vl-max"
+  use_mock_when_no_key: true
+  timeout_seconds: 60

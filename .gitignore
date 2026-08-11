@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+frontend/node_modules/
+
+# TypeScript incremental cache
+*.tsbuildinfo
+
+# Build outputs
+frontend/dist/
+backend/edugrader-server.exe
+backend/*.exe
+
+# Runtime uploads and logs
+backend/uploads/
+uploads/
+*.log
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# Local IDE / OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.temp
+.cache/
+
+# Local backend config with machine-specific secrets
+backend/config/config.yaml
+!backend/config/config.example.yaml
